@@ -1,0 +1,3 @@
+FROM alpine:latest
+COPY dist /dist
+CMD ["sh", "-c", "cp -r /dist/* /output/ && echo 'Frontend copied' && sleep infinity"]

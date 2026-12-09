@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+build/
+*.egg
+.coverage
+htmlcov/
+backend/.coverage
+backend/htmlcov/
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Django & Database
+*.sqlite3
+*.sqlite3-journal
+backend/db/
+backend/media/
+backend/static/
+staticfiles/
+*.log
+
+# Environment variables (keep sample templates)
+.env
+.env.*
+!.env.*.sample
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

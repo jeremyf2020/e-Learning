@@ -1,0 +1,75 @@
+services:
+  backend:
+    build: ./backend
+    expose:
+      - "8080"
+    env_file: .env
+    depends_on:
+      - redis
+    volumes:
+      - media_data:/app/media
+      - db_data:/app/db
+    healthcheck:
+      test: ["CMD", "python", "manage.py", "check"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    restart: always
+
+  frontend-build:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    volumes:
+      - frontend_dist:/output
+    restart: "no"
+
+  nginx:
+    build: ./nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - backend
+      - frontend-build
+    volumes:
+      - frontend_dist:/usr/share/nginx/html
+      - media_data:/app/media
+    restart: always
+
+  celery_worker:
+    build: ./backend
+    entrypoint: []
+    command: celery -A core worker -l info
+    env_file: .env
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      - media_data:/app/media
+      - db_data:/app/db
+    restart: always
+
+  celery_beat:
+    build: ./backend
+    entrypoint: []
+    command: celery -A core beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    env_file: .env
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      - db_data:/app/db
+    restart: always
+
+  redis:
+    image: redis:7-alpine
+    expose:
+      - "6379"
+    restart: always
+
+volumes:
+  media_data:
+  frontend_dist:
+  db_data:
